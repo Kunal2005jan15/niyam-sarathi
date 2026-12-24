@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pymupdf
+rank_bm25
+snowballstemmer
+python-dotenv
+httpx
+numpy
+pillow
+pytesseract
+ddgs
+sentence-transformers
+apscheduler
+mcp<2
+python-multipart

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.vscode/
+node_modules/
+
+backend/data/voices/
+backend/data/public/*.pdf
+!backend/data/public/.gitkeep
+backend/data/internal/
+backend/data/*.db
+*.onnx
+*.wav
+
+backend/evals/llm_report.txt

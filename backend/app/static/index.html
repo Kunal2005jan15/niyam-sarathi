@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niyam Sarathi</title>
+<style>
+:root{--bg:#fff;--fg:#222;--mut:#666;--line:#ddd;--off:#0a6b3d;--web:#a35a00;--mix:#6a3fa0;--unc:#b00020;--card:#f6f6f6;--acc:#1b5fb4}
+@media(prefers-color-scheme:dark){:root{--bg:#161616;--fg:#e8e8e8;--mut:#9a9a9a;--line:#333;--off:#2e9e68;--web:#c98024;--mix:#8d63c4;--unc:#d6455d;--card:#202020;--acc:#6aa5ee}}
+body{font-family:system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:var(--fg);background:var(--bg)}
+h1{margin:0}.tag{color:var(--mut);margin:2px 0 12px}
+a{color:var(--acc)}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--fg);font-size:15px;border-bottom:3px solid transparent}
+nav button.on{border-bottom-color:var(--acc);font-weight:600}
+.pane{display:none}.pane.on{display:block}
+#log{border:1px solid var(--line);border-radius:8px;padding:12px;min-height:240px;max-height:56vh;overflow:auto}
+.q{font-weight:600;margin-top:14px}.a{margin:6px 0;line-height:1.5}
+.meta{font-size:12px;color:var(--mut)}.cite{font-size:13px;margin:2px 0}.cite .snip{color:var(--mut)}
+.warn{font-size:12px;color:var(--web);margin-top:6px}
+.conflict{background:var(--unc);color:#fff;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px}
+.badge{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle;color:#fff}
+.b-official{background:var(--off)}.b-web{background:var(--web)}.b-mixed{background:var(--mix)}.b-uncited{background:var(--unc)}
+.b-changed,.b-new_file{background:var(--acc)}.b-fetch_failed{background:var(--unc)}
+.fb{margin-top:4px}.fb button{font-size:12px;padding:2px 8px;margin-right:6px;cursor:pointer}
+.refused{border-left:3px solid var(--unc);padding-left:8px}
+form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}input[type=text]{flex:1;min-width:200px;padding:10px}select,button{padding:10px}
+#mic.rec{background:var(--unc);color:#fff}
+.opts{font-size:13px;color:var(--mut);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.legend{font-size:12px;color:var(--mut);margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px;cursor:pointer;background:var(--bg);color:var(--fg)}
+.qbtn{display:block;text-align:left;width:100%;margin:4px 0;padding:8px 10px;cursor:pointer;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.def{font-size:13px;background:var(--bg);border-left:3px solid var(--acc);padding:6px 10px;margin:6px 0}
+.upd{border-bottom:1px solid var(--line);padding:8px 0}.upd .when{font-size:12px;color:var(--mut)}
+</style></head><body>
+<h1>Niyam Sarathi (नियम सारथी)</h1>
+<div class="tag">Every rule, one question away. · हर नियम, बस एक सवाल दूर</div>
+<nav><button data-tab="ask" class="on">Ask</button><button data-tab="compare">Compare</button><button data-tab="learn">Learn</button><button data-tab="updates">Updates <span id="ubadge"></span></button></nav>
+
+<section id="ask" class="pane on">
+ <div id="log"></div>
+ <form id="f">
+  <select id="mode" title="Source mode"><option value="official">Official only</option>
+  <option value="official_web">Official + Web</option><option value="web">Web only</option></select>
+  <input type="text" id="q" placeholder="Ask a rule or compliance question (English or हिंदी)..." autocomplete="off" required>
+  <button type="button" id="mic" title="Click to start recording, click again to stop">Mic</button>
+  <button>Ask</button>
+ </form>
+ <div class="opts">
+  <label><input type="checkbox" id="simple"> Explain simply first</label>
+  <label>Voice language <select id="vlang"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिंदी</option></select></label>
+  <label><input type="checkbox" id="autospeak"> Speak answers</label>
+  <span id="voicenote"></span>
+ </div>
+ <div class="opts"><span id="modenote"></span></div>
+ <div class="legend">Labels: <span class="badge b-official">OFFICIAL</span> <span class="badge b-web">WEB</span>
+  <span class="badge b-mixed">MIXED</span> <span class="badge b-uncited">NO SOURCE</span></div>
+</section>
+
+<section id="compare" class="pane">
+ <div class="meta">Ask one question of two documents side by side. Each answer comes only from its own document.</div>
+ <form id="cf"><select id="docA"></select><select id="docB"></select>
+  <input type="text" id="cq" placeholder="Topic or question, e.g. hydrotest pressure" required><button>Compare</button></form>
+ <div id="cbody"></div>
+</section>
+
+<section id="learn" class="pane">
+ <div class="card"><label>Guided path: <select id="pathsel"></select></label><div id="pathbody"></div></div>
+ <div class="card"><b>Quick quiz</b> <button id="newquiz">New quiz</button><div id="quizbody" class="meta">Self-check cards from verified questions. Try to answer, then reveal.</div></div>
+ <div class="card"><b>Glossary</b> <input type="text" id="gsearch" placeholder="Search terms..." style="margin-left:8px;padding:6px"><div id="gbody"></div></div>
+</section>
+
+<section id="updates" class="pane">
+ <div class="meta">Changes detected on the regulator sources. A person should review each one before the documents are re-ingested.</div>
+ <div id="ubody"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),log=$('log'),modeSel=$('mode');
+const NOTES={official:'Verified regulator documents only. Answers may be incomplete.',
+ official_web:'Official documents plus internet results, every sentence labelled. Disagreements are flagged.',
+ web:'Internet only. Generic background, never for compliance decisions.'};
+modeSel.onchange=()=>$('modenote').textContent=NOTES[modeSel.value];modeSel.onchange();
+function el(tag,cls,text){const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d}
+function add(cls,text,parent){const d=el('div',cls,text);(parent||log).appendChild(d);return d}
+function badge(src,label){return el('span','badge b-'+src,label||({official:'OFFICIAL',web:'WEB',mixed:'MIXED',uncited:'NO SOURCE'}[src]||src))}
+async function api(url,opts){const r=await fetch(url,opts);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+const JSONH={'Content-Type':'application/json'};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
+ if(b.dataset.tab==='updates')loadUpdates();
+ if(b.dataset.tab==='learn'&&!window._learnLoaded)loadLearn();
+ if(b.dataset.tab==='compare'&&!window._cmpLoaded)loadCompare();});
+
+/* ---------- voice ---------- */
+let VOICE={stt:{available:false},tts:{en:false,hi:false}},player=null;
+async function initVoice(){
+ try{VOICE=await api('/voice/status')}catch(e){}
+ const notes=[];
+ if(!VOICE.stt.available||!navigator.mediaDevices){$('mic').disabled=true;notes.push('Mic off: '+(VOICE.stt.hint||'no microphone access'))}
+ if(!VOICE.tts.en&&!VOICE.tts.hi){$('autospeak').disabled=true;notes.push('Speech off: run python -m app.voice --setup')}
+ $('voicenote').textContent=notes.join(' · ')}
+async function speak(text){
+ const lang=$('vlang').value;
+ try{
+  const r=await fetch('/voice/speak',{method:'POST',headers:JSONH,body:JSON.stringify({text,lang})});
+  if(!r.ok){let m='';try{m=(await r.json()).detail}catch(e){}throw new Error(m||r.statusText)}
+  const url=URL.createObjectURL(await r.blob());if(player)player.pause();player=new Audio(url);player.play()
+ }catch(e){add('warn','Voice: '+e.message)}}
+function pcmToWav(pcm,rate){
+ const v=new DataView(new ArrayBuffer(44+pcm.length*2));
+ const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+ v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ w(36,'data');v.setUint32(40,pcm.length*2,true);
+ for(let i=0;i<pcm.length;i++){const x=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7FFF,true)}
+ return new Blob([v],{type:'audio/wav'})}
+async function toWav16k(blob){
+ const ac=new (window.AudioContext||window.webkitAudioContext)();
+ const audio=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+ const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(audio.duration*16000)),16000);
+ const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
+ return pcmToWav((await off.startRendering()).getChannelData(0),16000)}
+let rec=null,chunks=[];
+$('mic').onclick=async()=>{
+ if(rec){rec.stop();return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());$('mic').classList.remove('rec');$('mic').textContent='Mic';rec=null;
+   $('mic').disabled=true;const w=add('meta','Transcribing...');
+   try{const fd=new FormData();fd.append('audio',await toWav16k(new Blob(chunks)),'q.wav');fd.append('lang',$('vlang').value);
+    const j=await api('/voice/transcribe',{method:'POST',body:fd});w.remove();
+     if(j.text){$('q').value=j.text;$('f').requestSubmit()}else add('warn','Could not hear anything. Try again closer to the mic.')}
+   catch(e){w.remove();add('warn','Voice: '+e.message)}
+   $('mic').disabled=false};
+  rec.start();$('mic').classList.add('rec');$('mic').textContent='Stop'
+ }catch(e){add('warn','Microphone not available: '+e.message)}};
+/* ---------- ask ---------- */
+function feedback(id){
+ const row=el('div','fb');
+ [['up','Helpful'],['down','Not helpful'],['wrong_source','Wrong source']].forEach(([r,label])=>{
+  const b=el('button',null,label);
+  b.onclick=async()=>{await api('/feedback',{method:'POST',headers:JSONH,body:JSON.stringify({audit_id:id,rating:r})});row.textContent='Thanks, feedback recorded.';row.className='meta'};
+  row.appendChild(b)});
+ return row}
+function renderAnswer(j,mode,parent){
+ const wrap=el('div','a'+(j.refused?' refused':''));
+ if(j.refused||!j.sentences.length){wrap.textContent=j.answer}
+ else j.sentences.forEach(s=>{const sp=el('div');sp.appendChild(document.createTextNode(s.text));
+   if(mode!=='official'||s.source==='uncited')sp.appendChild(badge(s.source));wrap.appendChild(sp)});
+ parent.appendChild(wrap)}
+function renderCites(list,parent){
+ (list||[]).forEach(c=>{
+  const d=el('div','cite');const a=el('a',null,c.kind==='web'?'['+c.n+'] '+c.doc:'['+c.n+'] '+c.doc+', p.'+c.page);
+  a.href=c.url;a.target='_blank';a.rel='noopener';d.appendChild(a);if(c.kind==='web')d.appendChild(badge('web'));
+  d.appendChild(el('div','snip',c.snippet+'...'));parent.appendChild(d)})}
+async function ask(question,opts){
+ opts=opts||{};const mode=opts.mode||modeSel.value,style=(opts.simple||$('simple').checked)?'simple':'normal';
+ add('q','Q: '+question);const wait=add('meta','Searching...');
+ try{
+  const j=await api('/chat',{method:'POST',headers:JSONH,body:JSON.stringify({question,mode,style})});
+  wait.remove();
+  if(j.conflict)add('conflict','Sources disagree: '+j.conflict);
+  renderAnswer(j,mode,log);
+  add('meta','Keyword coverage: '+j.confidence+(j.dense!=null?' · semantic similarity: '+j.dense:'')+' · search: '+j.retrieval);
+  if(j.note)add('warn',j.note);
+  renderCites(j.citations,log);
+  add('warn','Verify before acting on safety-critical content.');
+  if(!j.refused){const l=el('button',null,'Listen');l.style.fontSize='12px';l.onclick=()=>speak(j.answer);log.appendChild(l)}
+  log.appendChild(feedback(j.id));
+  if($('autospeak').checked&&!$('autospeak').disabled)speak(j.answer);
+ }catch(err){wait.textContent='Error: '+err.message}
+ log.scrollTop=log.scrollHeight}
+$('f').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').value='';ask(q)};
+function goAsk(question,simple){document.querySelector('nav button[data-tab=ask]').click();ask(question,{simple:simple,mode:'official'})}
+
+/* ---------- compare ---------- */
+async function loadCompare(){
+ window._cmpLoaded=true;const docs=await api('/sources');
+ [$('docA'),$('docB')].forEach((s,i)=>{docs.forEach((d,k)=>s.appendChild(new Option(d.replace('.pdf',''),d)));s.selectedIndex=Math.min(i,docs.length-1)})}
+$('cf').onsubmit=async e=>{
+ e.preventDefault();const box=$('cbody');box.innerHTML='';const w=add('meta','Comparing...',box);
+ try{
+  const j=await api('/compare',{method:'POST',headers:JSONH,body:JSON.stringify({question:$('cq').value.trim(),doc_a:$('docA').value,doc_b:$('docB').value})});
+  w.remove();
+  if(j.summary)box.appendChild(el('div','card',j.summary));
+  const cols=el('div','cols');
+  [j.a,j.b].forEach(x=>{const c=el('div','card');c.appendChild(el('b',null,x.doc.replace('.pdf','')));renderAnswer(x,'official',c);renderCites(x.citations,c);cols.appendChild(c)});
+  box.appendChild(cols);box.appendChild(el('div','warn','Verify before acting on safety-critical content.'));
+ }catch(err){w.textContent='Error: '+err.message}};
+
+/* ---------- Learn ---------- */
+let GLOSS=[];
+function showDef(box,term){
+ const g=GLOSS.find(x=>x.term===term);if(!g)return;
+ box.innerHTML='';const d=el('div','def');d.appendChild(el('b',null,g.term+' - '+g.full));d.appendChild(el('div',null,g.meaning));box.appendChild(d)}
+function renderPath(p){
+ const body=$('pathbody');body.innerHTML='';body.appendChild(el('p','meta',p.intro));
+ p.steps.forEach((s,i)=>{
+  const c=el('div','card');c.appendChild(el('b',null,(i+1)+'. '+s.title));c.appendChild(el('p',null,s.text));
+  const defbox=el('div');
+  if(s.terms.length){const t=el('div');s.terms.forEach(x=>{const ch=el('span','chip',x);ch.onclick=()=>showDef(defbox,x);t.appendChild(ch)});c.appendChild(t);c.appendChild(defbox)}
+  s.questions.forEach(q=>{const b=el('button','qbtn','Ask: '+q);b.onclick=()=>goAsk(q,true);c.appendChild(b)});
+  body.appendChild(c)})}
+function renderGloss(filter){
+ const box=$('gbody');box.innerHTML='';const f=(filter||'').toLowerCase();
+ GLOSS.filter(g=>!f||(g.term+g.full+g.meaning).toLowerCase().includes(f)).forEach(g=>{
+  const d=el('div','def');d.appendChild(el('b',null,g.term+' - '+g.full));d.appendChild(el('div',null,g.meaning));box.appendChild(d)})}
+async function loadQuiz(){
+ const cards=await api('/learn/quiz?n=5');const box=$('quizbody');box.innerHTML='';
+ cards.forEach(c=>{const d=el('div','card');d.appendChild(el('div',null,c.question));
+  const ans=el('div','def',null);ans.style.display='none';ans.appendChild(el('div',null,c.answer));
+  const a=el('a',null,'Source: '+c.doc+', p.'+c.page);a.href=c.url;a.target='_blank';a.rel='noopener';ans.appendChild(a);
+  const b=el('button',null,'Show answer');b.onclick=()=>{ans.style.display='block';b.remove()};
+  d.appendChild(b);d.appendChild(ans);box.appendChild(d)})}
+async function loadLearn(){
+ window._learnLoaded=true;
+ const [paths,gl]=await Promise.all([api('/learn/paths'),api('/learn/glossary')]);GLOSS=gl;
+ const sel=$('pathsel');paths.forEach((p,i)=>sel.appendChild(new Option(p.title,i)));
+ sel.onchange=()=>renderPath(paths[sel.value]);sel.onchange();renderGloss('');loadQuiz()}
+$('gsearch').oninput=e=>renderGloss(e.target.value);$('newquiz').onclick=loadQuiz;
+
+/* ---------- Updates ---------- */
+const KIND={changed:'CHANGED',new_file:'NEW FILE',fetch_failed:'FETCH FAILED'};
+async function loadUpdates(){
+ const list=await api('/updates?limit=30');const box=$('ubody');box.innerHTML='';
+ if(!list.length)box.appendChild(el('p','meta','No changes detected yet.'));
+ list.forEach(u=>{const d=el('div','upd');const h=el('div');h.appendChild(el('b',null,u.name));h.appendChild(badge(u.kind,KIND[u.kind]||u.kind));d.appendChild(h);
+  d.appendChild(el('div','when',new Date(u.ts*1000).toLocaleString()));d.appendChild(el('div',null,u.summary));
+  const a=el('a',null,'Open source');a.href=u.url;a.target='_blank';a.rel='noopener';d.appendChild(a);
+  box.appendChild(d)})}
+api('/updates?limit=30').then(l=>{const n=l.filter(u=>Date.now()/1000-u.ts<7*86400).length;if(n)$('ubadge').textContent='('+n+')'}).catch(()=>{});
+initVoice();
+</script></body></html>
